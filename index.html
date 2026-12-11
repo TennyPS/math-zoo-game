@@ -68,7 +68,7 @@
     <div class="topbar"><span id="hPts"></span><span id="hTix"></span></div>
     <div class="animal">🦁🐼🐸</div>
     <h1>Математический зоопарк</h1>
-    <p>10 уровней по 10 примеров. Правильный ответ с первого раза — 1 ⭐. Накопи 100 ⭐ и получи приз!</p>
+    <p>10 уровней по 10 примеров. Правильный ответ с первого раза — 1 ⭐ (за уровень максимум 10). Пройди все уровни на 10/10, набери 100 ⭐ и получи приз!</p>
     <div class="levels" id="levels"></div>
     <button class="big" id="toShop">🛍 Магазин</button>
     <button class="big gray" id="toMom">👩 Для мамы</button>
@@ -263,7 +263,11 @@ function answer(btn,v){
   const an=$("animal");an.classList.remove("hop","shake");void an.offsetWidth;
   if(v===cur.ans){
     locked=true;btn.classList.add("ok");
-    if(!missed){got++;S.pts++;earned++;save();fly(btn);$("gPts").textContent="⭐ "+S.pts;}
+    if(!missed){
+      got++;
+      // звезда — только если результат уровня лучше прежнего: всего за круг максимум 100 ⭐
+      if(got>S.best[lvl-1]){S.best[lvl-1]=got;S.pts++;earned++;save();fly(btn);$("gPts").textContent="⭐ "+S.pts;}
+    }
     $("msg").textContent=PRAISE[rnd(0,PRAISE.length-1)]+" 🎉";
     an.classList.add("hop");beep([523,659,784]);
     n++;setTimeout(nextQ,900);
@@ -277,7 +281,6 @@ $("gBack").onclick=()=>show("home");
 
 function finishLevel(){
   $("prog").style.width="100%";
-  if(got>S.best[lvl-1])S.best[lvl-1]=got;
   let opened=false;
   if(got>=PASS&&lvl<LEVELS&&S.unlocked<lvl+1){S.unlocked=lvl+1;opened=true;}
   save();
@@ -286,6 +289,7 @@ function finishLevel(){
   let t=`С первого раза верно: ${got} из ${PER_LEVEL}. Получено ⭐: ${earned}. Всего ⭐: ${S.pts}.`;
   if(opened)t+=` Открыт уровень ${lvl+1}! 🔓`;
   else if(got<PASS&&lvl<LEVELS&&S.unlocked<=lvl)t+=` Чтобы открыть следующий уровень, нужно ${PASS} из ${PER_LEVEL}.`;
+  if(earned===0&&got>0)t+=" Звёзды даются только за результат лучше прежнего.";
   if(S.pts>=COST)t+=" Уже можно идти в магазин! 🛍";
   $("endText").textContent=t;
   const bx=$("endBtns");bx.innerHTML="";
@@ -298,6 +302,7 @@ function finishLevel(){
 }
 
 /* ===== Магазин ===== */
+function newCycle(){S.best=Array(LEVELS).fill(0);S.unlocked=1;} // после траты ⭐ уровни проходятся заново
 function renderShop(){
   stats("sPts","sTix");
   $("buyMine").disabled=S.pts<COST;
@@ -310,8 +315,8 @@ function renderShop(){
 }
 $("buyMine").onclick=()=>{
   if(S.pts<COST)return;
-  S.pts-=COST;S.tix++;save();beep([523,659,784]);
-  $("rubMsg").textContent="";renderShop();
+  S.pts-=COST;S.tix++;newCycle();save();beep([523,659,784]);
+  renderShop();$("rubMsg").textContent="Начался новый круг: уровни открыты заново 🔄";
 };
 $("playMine").onclick=()=>{if(S.tix>0)openMine();};
 $("buyRub").onclick=()=>{
@@ -322,9 +327,9 @@ $("buyRub").onclick=()=>{
 $("rubOk").onclick=()=>{
   if(hash($("rubPin").value)!==S.pin){$("rubMsg").textContent="Неверный код 🙅";$("rubPin").value="";beep([220],.2);return;}
   if(S.pts<COST)return;
-  S.pts-=COST;S.rub.push(Date.now());save();beep([523,659,784,1047]);
+  S.pts-=COST;S.rub.push(Date.now());newCycle();save();beep([523,659,784,1047]);
   renderShop();
-  $("rubMsg").textContent="Мама подтвердила! 1 ₽ твой 🎉";$("rubMsg").dataset.keep=1;
+  $("rubMsg").textContent="Мама подтвердила! 1 ₽ твой 🎉 Начался новый круг 🔄";$("rubMsg").dataset.keep=1;
 };
 
 /* ===== Для мамы ===== */
