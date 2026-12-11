@@ -5,68 +5,166 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Математический зоопарк</title>
 <style>
-  :root{--bg:#fff4d6;--card:#fff;--ink:#3b2f5e;--accent:#ff8a3d;--good:#3ec16b;--bad:#ff6b6b;--btn:#6c5ce7}
-  *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;background:linear-gradient(#ffe9a8,#ffd1e0);font-family:"Comic Sans MS","Trebuchet MS",system-ui,sans-serif;color:var(--ink);display:flex;justify-content:center;align-items:center;padding:16px}
-  .card{background:var(--card);border-radius:28px;box-shadow:0 10px 30px #0002;padding:24px;width:100%;max-width:480px;text-align:center}
-  h1{margin:0 0 8px;font-size:32px}
-  .animal{font-size:90px;line-height:1.1;transition:transform .2s}
+  :root{--ink:#3b2f5e;--accent:#ff8a3d;--good:#3ec16b;--bad:#ff6b6b;--btn:#6c5ce7}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;min-height:100vh;background:linear-gradient(#ffe9a8,#ffd1e0);font-family:"Comic Sans MS","Trebuchet MS",system-ui,sans-serif;color:var(--ink);display:flex;justify-content:center;align-items:flex-start;padding:12px}
+  .card{background:#fff;border-radius:28px;box-shadow:0 10px 30px #0002;padding:20px;width:100%;max-width:520px;text-align:center}
+  .screen.hidden,.hidden,.overlay.hidden{display:none}
+  h1{margin:0 0 8px;font-size:30px}
+  h2{margin:6px 0 10px;font-size:24px}
+  p{font-size:18px;margin:8px 0}
+  .animal{font-size:80px;line-height:1.1}
   .animal.hop{animation:hop .5s}
   .animal.shake{animation:shake .4s}
   @keyframes hop{30%{transform:translateY(-30px) scale(1.15)}}
   @keyframes shake{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+  .topbar{display:flex;justify-content:space-between;font-size:22px;font-weight:bold;margin-bottom:6px}
   .bar{height:16px;background:#eee;border-radius:10px;overflow:hidden;margin:8px 0 4px}
   .bar i{display:block;height:100%;width:0;background:var(--good);transition:width .3s}
-  .stars{font-size:22px;min-height:30px;letter-spacing:2px}
-  .q{font-size:64px;font-weight:bold;margin:10px 0 18px}
+  .q{font-size:60px;font-weight:bold;margin:8px 0 16px}
   .answers{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  button{font:inherit;cursor:pointer;border:0;border-radius:20px;background:var(--btn);color:#fff;font-size:40px;padding:16px 0;box-shadow:0 6px 0 #4b3fb5;transition:transform .08s}
-  button:active{transform:translateY(4px);box-shadow:0 2px 0 #4b3fb5}
-  button.ok{background:var(--good);box-shadow:0 6px 0 #2a9a50}
+  button{font:inherit;cursor:pointer;border:0;border-radius:20px;background:var(--btn);color:#fff;font-size:40px;padding:14px 0;box-shadow:0 6px 0 #4b3fb5;transition:transform .08s}
+  button:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 #4b3fb5}
+  button:disabled{opacity:.45;cursor:default}
+  button.ok{background:var(--good);box-shadow:0 6px 0 #2a9a50;opacity:1}
   button.no{background:var(--bad);box-shadow:0 6px 0 #c94a4a}
-  button.big{font-size:26px;padding:14px 24px;margin:6px;background:var(--accent);box-shadow:0 6px 0 #d96a1d}
-  .msg{min-height:34px;font-size:24px;margin-top:14px}
-  .hidden{display:none}
-  p{font-size:20px}
+  button.big{font-size:22px;padding:12px 20px;margin:6px 4px;background:var(--accent);box-shadow:0 6px 0 #d96a1d}
+  button.gray{background:#8d86a8;box-shadow:0 6px 0 #6b648a}
+  button.green{background:var(--good);box-shadow:0 6px 0 #2a9a50}
+  .msg{min-height:34px;font-size:24px;margin-top:12px}
+  .levels{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+  .levels button{font-size:26px;padding:8px 0;line-height:1.1}
+  .levels button small{display:block;font-size:12px;letter-spacing:0}
+  .levels button.done{background:var(--good);box-shadow:0 6px 0 #2a9a50}
+  .levels button:disabled{background:#bbb;box-shadow:0 6px 0 #999}
+  .shopitem{border:3px solid #eee;border-radius:20px;padding:12px;margin:10px 0}
+  .shopitem h3{margin:0 0 4px;font-size:22px}
+  input{font:inherit;font-size:26px;width:140px;text-align:center;border:3px solid #ccc;border-radius:14px;padding:8px}
+  .log{text-align:left;font-size:16px;max-height:160px;overflow:auto;margin:8px 0}
+  .fly{position:fixed;font-size:28px;font-weight:bold;color:#e0a000;pointer-events:none;animation:fly 1s forwards}
+  @keyframes fly{to{transform:translateY(-60px);opacity:0}}
+
+  /* Майнкрафт-мир */
+  #mine{padding:0}
+  .mhud{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:bold;gap:6px;flex-wrap:wrap}
+  #cv{width:100%;aspect-ratio:16/9;display:block;image-rendering:pixelated;border-radius:12px;background:#8ed0ff;touch-action:none;cursor:crosshair}
+  .hotbar{display:flex;justify-content:center;gap:6px;margin:8px 0}
+  .slot{width:58px;height:58px;padding:0;border-radius:10px;background:#555;box-shadow:none;border:4px solid #888;position:relative;font-size:14px}
+  .slot.sel{border-color:#fff;background:#888;outline:4px solid #ffd23f;transform:scale(1.08)}
+  .slot img{width:36px;height:36px;image-rendering:pixelated;display:block;margin:0 auto}
+  .slot span{position:absolute;right:3px;bottom:0;color:#fff;font-size:15px;text-shadow:1px 1px 0 #000}
+  .pad{display:flex;justify-content:space-between;gap:8px;margin-top:6px;user-select:none;-webkit-user-select:none;touch-action:none}
+  .pad button{font-size:34px;padding:12px 0;flex:1;box-shadow:0 5px 0 #4b3fb5;touch-action:none}
+  .overlay{position:absolute;inset:0;background:#000b;color:#fff;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center}
+  .overlay p{font-size:20px}
+  .cvwrap{position:relative}
 </style>
 </head>
 <body>
 <div class="card">
 
-  <div id="start">
+  <!-- ГЛАВНАЯ -->
+  <div id="home" class="screen">
+    <div class="topbar"><span id="hPts"></span><span id="hTix"></span></div>
     <div class="animal">🦁🐼🐸</div>
     <h1>Математический зоопарк</h1>
-    <p>Решай примеры и радуй зверят!<br>Выбери, как играть:</p>
-    <button class="big" data-max="10">Примеры до 10</button><br>
-    <button class="big" data-max="20">Примеры до 20</button>
-    <p id="best"></p>
+    <p>10 уровней по 10 примеров. Правильный ответ с первого раза — 1 ⭐. Накопи 100 ⭐ и получи приз!</p>
+    <div class="levels" id="levels"></div>
+    <button class="big" id="toShop">🛍 Магазин</button>
+    <button class="big gray" id="toMom">👩 Для мамы</button>
   </div>
 
-  <div id="game" class="hidden">
+  <!-- ПРИМЕРЫ -->
+  <div id="game" class="screen hidden">
+    <div class="topbar"><span id="gLvl"></span><span id="gPts"></span></div>
     <div class="animal" id="animal">🐶</div>
     <div class="bar"><i id="prog"></i></div>
-    <div class="stars" id="stars"></div>
     <div class="q" id="q"></div>
     <div class="answers" id="answers"></div>
     <div class="msg" id="msg"></div>
+    <button class="big gray" id="gBack" style="font-size:16px;padding:6px 14px">← В меню</button>
   </div>
 
-  <div id="end" class="hidden">
+  <!-- КОНЕЦ УРОВНЯ -->
+  <div id="lvlEnd" class="screen hidden">
     <div class="animal" id="endAnimal">🏆</div>
     <h1 id="endTitle"></h1>
     <p id="endText"></p>
-    <button class="big" id="again">Играть ещё</button>
+    <div id="endBtns"></div>
+  </div>
+
+  <!-- МАГАЗИН -->
+  <div id="shop" class="screen hidden">
+    <div class="topbar"><span id="sPts"></span><span id="sTix"></span></div>
+    <h2>🛍 Магазин</h2>
+    <div class="shopitem">
+      <h3>⛏ 5 минут Майнкрафт-мира</h3>
+      <p>Копай, строй и ищи алмазы. Цена: <b>100 ⭐</b></p>
+      <button class="big green" id="buyMine">Купить</button>
+      <button class="big" id="playMine">Играть</button>
+    </div>
+    <div class="shopitem">
+      <h3>💰 Обменять на 1 ₽</h3>
+      <p>Цена: <b>100 ⭐</b>. Нужно разрешение мамы!</p>
+      <button class="big green" id="buyRub">Обменять</button>
+      <div id="rubBox" class="hidden">
+        <p>Мама, введите ваш код:</p>
+        <input id="rubPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+        <button class="big" id="rubOk" style="font-size:20px">Подтвердить</button>
+      </div>
+      <div class="msg" id="rubMsg" style="font-size:18px"></div>
+    </div>
+    <button class="big gray" data-home>← В меню</button>
+  </div>
+
+  <!-- ДЛЯ МАМЫ -->
+  <div id="mom" class="screen hidden">
+    <h2>👩 Для мамы</h2>
+    <div id="momBody"></div>
+    <button class="big gray" data-home>← В меню</button>
+  </div>
+
+  <!-- МАЙНКРАФТ-МИР -->
+  <div id="mine" class="screen hidden">
+    <div class="mhud">
+      <span id="mTime">⏱ 5:00</span>
+      <span id="mLoot">⚫0 🟡0 💎0</span>
+      <button class="big gray" id="mEnd" style="font-size:14px;padding:4px 10px;margin:0">Закончить</button>
+    </div>
+    <div class="cvwrap">
+      <canvas id="cv" width="640" height="360"></canvas>
+      <div class="overlay" id="mOverlay"></div>
+    </div>
+    <div class="hotbar" id="hotbar"></div>
+    <div class="pad">
+      <button id="bL">◀</button><button id="bJ">⤒</button><button id="bR">▶</button>
+    </div>
+    <p style="font-size:14px;margin:6px 0 0">Тапни по блоку — сломаешь. Тапни по пустому месту — поставишь блок. Клавиши: ← → пробел.</p>
   </div>
 
 </div>
 
 <script>
-const ANIMALS=["🐶","🐱","🐰","🦊","🐼","🐸","🦁","🐵","🐯","🐨"];
-const PRAISE=["Молодец!","Супер!","Правильно!","Отлично!","Ура!","Ты умница!"];
-const TOTAL=10;
-let max=10,n=0,score=0,mistakes=0,cur=null,locked=false,missed=false;
-const $=id=>document.getElementById(id);
+/* ===== Настройки ===== */
+const COST=100;          // цена приза в звёздах
+const MINE_SECONDS=300;  // длительность Майнкрафт-мира
+const LEVELS=10, PER_LEVEL=10, PASS=7; // PASS: сколько нужно с первого раза, чтобы открыть следующий уровень
+const LV_MAX=[5,8,10,10,12,14,16,18,20,20]; // максимум в примерах по уровням
 
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+
+/* ===== Сохранение ===== */
+const KEY="mathzoo2";
+function load(){
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===2)return s;}catch(e){}
+  return {v:2,pts:0,tix:0,unlocked:1,best:Array(LEVELS).fill(0),pin:null,rub:[]};
+}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const hash=s=>{let x=5381;for(const c of s)x=(x*33+c.charCodeAt(0))>>>0;return x;};
+
+/* ===== Звук ===== */
 function beep(freqs,dur=0.12){
   try{
     const c=beep.c||(beep.c=new (window.AudioContext||window.webkitAudioContext)());
@@ -79,82 +177,421 @@ function beep(freqs,dur=0.12){
     });
   }catch(e){}
 }
-const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 
-function makeQuestion(){
-  let a,b,op;
+/* ===== Экраны ===== */
+let mineRunning=false;
+function show(id){
+  document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("hidden",x.id!==id));
+  if(id==="home")renderHome();
+  if(id==="shop")renderShop();
+  if(id==="mom")renderMom();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>show("home"));
+
+/* ===== Главная ===== */
+function stats(a,b){$(a).textContent="⭐ "+S.pts;$(b).textContent="🎟 "+S.tix;}
+function renderHome(){
+  stats("hPts","hTix");
+  const box=$("levels");box.innerHTML="";
+  for(let l=1;l<=LEVELS;l++){
+    const b=document.createElement("button");
+    const locked=l>S.unlocked;
+    b.innerHTML=locked?"🔒":`${l}<small>${S.best[l-1]}/${PER_LEVEL}</small>`;
+    b.disabled=locked;
+    if(S.best[l-1]>=PASS)b.classList.add("done");
+    b.onclick=()=>startLevel(l);
+    box.appendChild(b);
+  }
+}
+$("toShop").onclick=()=>show("shop");
+$("toMom").onclick=()=>show("mom");
+
+/* ===== Примеры ===== */
+let lvl=1,n=0,got=0,missed=false,cur=null,locked=false,seen=new Set(),earned=0;
+const ANIMALS=["🐶","🐱","🐰","🦊","🐼","🐸","🦁","🐵","🐯","🐨"];
+const PRAISE=["Молодец!","Супер!","Правильно!","Отлично!","Ура!","Ты умница!"];
+
+function genQ(l){
+  const max=LV_MAX[l-1];
+  const wantCross=l>=6&&Math.random()<.6; // переход через десяток
+  let a,b,op,t=0;
   do{
-    op=Math.random()<.5?"+":"−";
+    op=(l===1||Math.random()<.5)?"+":"−";
     if(op==="+"){a=rnd(1,max-1);b=rnd(1,max-a);}
     else{a=rnd(2,max);b=rnd(1,a-1);}
-  }while(cur&&cur.text===`${a} ${op} ${b} = ?`);
+    t++;
+    const cross=op==="+"?(a<10&&a+b>10):(a>10&&a-b<10);
+    if(wantCross&&t<60&&!cross)continue;
+    if(seen.has(`${a}${op}${b}`)&&t<100)continue;
+    break;
+  }while(true);
+  seen.add(`${a}${op}${b}`);
   const ans=op==="+"?a+b:a-b;
   const set=new Set([ans]);
-  while(set.size<4){
-    const w=ans+rnd(-3,3);
-    if(w>=0&&w<=max)set.add(w);
-  }
+  while(set.size<4){const w=ans+rnd(-3,3);if(w>=0&&w<=max)set.add(w);}
   return{text:`${a} ${op} ${b} = ?`,ans,opts:[...set].sort(()=>Math.random()-.5)};
 }
 
-function show(id){["start","game","end"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
-
-function next(){
-  if(n>=TOTAL)return finish();
-  cur=makeQuestion();locked=false;missed=false;
+function startLevel(l){
+  lvl=l;n=0;got=0;earned=0;seen=new Set();
+  show("game");nextQ();
+}
+function nextQ(){
+  if(n>=PER_LEVEL)return finishLevel();
+  cur=genQ(lvl);locked=false;missed=false;
+  $("gLvl").textContent=`Уровень ${lvl} · ${n+1}/${PER_LEVEL}`;
+  $("gPts").textContent="⭐ "+S.pts;
   $("q").textContent=cur.text;
   $("msg").textContent="";
   $("animal").textContent=ANIMALS[n%ANIMALS.length];
-  $("prog").style.width=(n/TOTAL*100)+"%";
-  $("stars").textContent="⭐".repeat(score);
+  $("prog").style.width=(n/PER_LEVEL*100)+"%";
   const box=$("answers");box.innerHTML="";
   cur.opts.forEach(v=>{
     const b=document.createElement("button");
     b.textContent=v;b.onclick=()=>answer(b,v);box.appendChild(b);
   });
 }
-
+function fly(el){
+  const r=el.getBoundingClientRect();
+  const f=document.createElement("div");f.className="fly";f.textContent="+1 ⭐";
+  f.style.left=(r.left+r.width/2-30)+"px";f.style.top=(r.top)+"px";
+  document.body.appendChild(f);setTimeout(()=>f.remove(),1000);
+}
 function answer(btn,v){
   if(locked)return;
-  const an=$("animal");
-  an.classList.remove("hop","shake");void an.offsetWidth;
+  const an=$("animal");an.classList.remove("hop","shake");void an.offsetWidth;
   if(v===cur.ans){
-    locked=true;btn.classList.add("ok");if(!missed)score++;
+    locked=true;btn.classList.add("ok");
+    if(!missed){got++;S.pts++;earned++;save();fly(btn);$("gPts").textContent="⭐ "+S.pts;}
     $("msg").textContent=PRAISE[rnd(0,PRAISE.length-1)]+" 🎉";
     an.classList.add("hop");beep([523,659,784]);
-    n++;setTimeout(next,900);
+    n++;setTimeout(nextQ,900);
   }else{
-    mistakes++;missed=true;btn.classList.add("no");btn.disabled=true;
+    missed=true;btn.classList.add("no");btn.disabled=true;
     $("msg").textContent="Попробуй ещё раз 🙂";
     an.classList.add("shake");beep([220],.2);
   }
 }
+$("gBack").onclick=()=>show("home");
 
-function finish(){
+function finishLevel(){
   $("prog").style.width="100%";
-  const key="mathBest"+max;
-  let best=0;try{best=+localStorage.getItem(key)||0;}catch(e){}
-  const rec=score>best;
-  try{if(rec)localStorage.setItem(key,score);}catch(e){}
-  $("endAnimal").textContent=score>=9?"🏆":score>=6?"🥇":"🌟";
-  $("endTitle").textContent=score>=9?"Ты чемпион!":score>=6?"Очень хорошо!":"Хорошая попытка!";
-  $("endText").textContent=`С первого раза правильно: ${score} из ${TOTAL}. Ошибок: ${mistakes}.`+(rec?" Новый рекорд! 🎊":"");
-  show("end");beep([523,659,784,1047]);
+  if(got>S.best[lvl-1])S.best[lvl-1]=got;
+  let opened=false;
+  if(got>=PASS&&lvl<LEVELS&&S.unlocked<lvl+1){S.unlocked=lvl+1;opened=true;}
+  save();
+  $("endAnimal").textContent=got>=9?"🏆":got>=PASS?"🥇":"🌟";
+  $("endTitle").textContent=got>=9?"Ты чемпион!":got>=PASS?"Отлично!":"Хорошая попытка!";
+  let t=`С первого раза верно: ${got} из ${PER_LEVEL}. Получено ⭐: ${earned}. Всего ⭐: ${S.pts}.`;
+  if(opened)t+=` Открыт уровень ${lvl+1}! 🔓`;
+  else if(got<PASS&&lvl<LEVELS&&S.unlocked<=lvl)t+=` Чтобы открыть следующий уровень, нужно ${PASS} из ${PER_LEVEL}.`;
+  if(S.pts>=COST)t+=" Уже можно идти в магазин! 🛍";
+  $("endText").textContent=t;
+  const bx=$("endBtns");bx.innerHTML="";
+  const add=(txt,cls,fn)=>{const b=document.createElement("button");b.className="big "+cls;b.textContent=txt;b.onclick=fn;bx.appendChild(b);};
+  if(lvl<LEVELS&&S.unlocked>lvl)add("Дальше ▶","green",()=>startLevel(lvl+1));
+  add("Ещё раз","",()=>startLevel(lvl));
+  if(S.pts>=COST)add("🛍 Магазин","",()=>show("shop"));
+  add("В меню","gray",()=>show("home"));
+  show("lvlEnd");beep([523,659,784,1047]);
 }
 
-function loadBest(){
-  try{
-    const a=localStorage.getItem("mathBest10"),b=localStorage.getItem("mathBest20");
-    const t=[];if(a)t.push(`до 10: ${a}/${TOTAL}`);if(b)t.push(`до 20: ${b}/${TOTAL}`);
-    $("best").textContent=t.length?"Рекорд — "+t.join(", "):"";
-  }catch(e){}
+/* ===== Магазин ===== */
+function renderShop(){
+  stats("sPts","sTix");
+  $("buyMine").disabled=S.pts<COST;
+  $("buyRub").disabled=S.pts<COST;
+  $("playMine").disabled=S.tix<1;
+  $("playMine").textContent=`Играть (🎟 ${S.tix})`;
+  $("rubBox").classList.add("hidden");$("rubPin").value="";
+  if(!$("rubMsg").dataset.keep)$("rubMsg").textContent=S.pts<COST?`Нужно ещё ${COST-S.pts} ⭐`:"";
+  delete $("rubMsg").dataset.keep;
+}
+$("buyMine").onclick=()=>{
+  if(S.pts<COST)return;
+  S.pts-=COST;S.tix++;save();beep([523,659,784]);
+  $("rubMsg").textContent="";renderShop();
+};
+$("playMine").onclick=()=>{if(S.tix>0)openMine();};
+$("buyRub").onclick=()=>{
+  if(S.pts<COST)return;
+  if(!S.pin){$("rubMsg").textContent="Мама должна сначала задать код в разделе «Для мамы».";return;}
+  $("rubMsg").textContent="";$("rubBox").classList.remove("hidden");$("rubPin").focus();
+};
+$("rubOk").onclick=()=>{
+  if(hash($("rubPin").value)!==S.pin){$("rubMsg").textContent="Неверный код 🙅";$("rubPin").value="";beep([220],.2);return;}
+  if(S.pts<COST)return;
+  S.pts-=COST;S.rub.push(Date.now());save();beep([523,659,784,1047]);
+  renderShop();
+  $("rubMsg").textContent="Мама подтвердила! 1 ₽ твой 🎉";$("rubMsg").dataset.keep=1;
+};
+
+/* ===== Для мамы ===== */
+let momOK=false;
+function renderMom(){
+  momOK=false;
+  const b=$("momBody");
+  if(!S.pin){
+    b.innerHTML=`<p>Придумайте код (цифры). Он нужен, чтобы ребёнок не мог сам обменять ⭐ на рубли.</p>
+      <input id="mp1" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+      <button class="big" id="mpSave" style="font-size:20px">Сохранить</button><div class="msg" id="mpMsg" style="font-size:18px"></div>`;
+    $("mpSave").onclick=()=>{
+      const v=$("mp1").value.trim();
+      if(v.length<3){$("mpMsg").textContent="Минимум 3 цифры";return;}
+      S.pin=hash(v);save();momOK=true;panel();
+    };
+  }else{
+    b.innerHTML=`<p>Введите код:</p>
+      <input id="mp1" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+      <button class="big" id="mpGo" style="font-size:20px">Войти</button><div class="msg" id="mpMsg" style="font-size:18px"></div>`;
+    $("mpGo").onclick=()=>{
+      if(hash($("mp1").value)===S.pin){momOK=true;panel();}
+      else{$("mpMsg").textContent="Неверный код";$("mp1").value="";}
+    };
+  }
+}
+function panel(){
+  const rows=S.rub.slice().reverse().map(t=>`<div>✅ ${new Date(t).toLocaleString("ru-RU")} — 1 ₽</div>`).join("")||"<div>Пока обменов не было</div>";
+  $("momBody").innerHTML=`<p>Подтверждено обменов: <b>${S.rub.length}</b> (итого <b>${S.rub.length} ₽</b>)</p>
+    <div class="log">${rows}</div>
+    <p>Сменить код:</p>
+    <input id="mp2" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+    <button class="big" id="mpChg" style="font-size:20px">Сменить</button><div class="msg" id="mpMsg" style="font-size:18px"></div>`;
+  $("mpChg").onclick=()=>{
+    const v=$("mp2").value.trim();
+    if(v.length<3){$("mpMsg").textContent="Минимум 3 цифры";return;}
+    S.pin=hash(v);save();$("mpMsg").textContent="Код изменён ✅";$("mp2").value="";
+  };
 }
 
-document.querySelectorAll("[data-max]").forEach(b=>b.onclick=()=>{
-  max=+b.dataset.max;n=0;score=0;mistakes=0;cur=null;show("game");next();
+/* ===================================================================
+   МАЙНКРАФТ-МИР (5 минут)
+   =================================================================== */
+const TS=32,CW=640,CH=360,WW=100,WH=36;
+const AIR=0,GRASS=1,DIRT=2,STONE=3,COAL=4,GOLD=5,DIAMOND=6,WOOD=7,LEAVES=8,BEDROCK=9;
+const cv=$("cv"),ctx=cv.getContext("2d");
+let world,player,cam,inv,sel,loot,timeLeft,keys={},mouse=null,last=0,mineState="idle";
+const PLACEABLE=[DIRT,STONE,WOOD,LEAVES];
+const tex={};
+
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function mkTex(id){
+  const c=document.createElement("canvas");c.width=c.height=TS;const g=c.getContext("2d");
+  const r=mulberry(id*977+5);
+  const pal={
+    [GRASS]:["#7a5230","#6e4a2b","#85593a"],[DIRT]:["#7a5230","#6e4a2b","#85593a"],
+    [STONE]:["#808080","#757575","#8b8b8b"],[COAL]:["#808080","#757575","#8b8b8b"],
+    [GOLD]:["#808080","#757575","#8b8b8b"],[DIAMOND]:["#808080","#757575","#8b8b8b"],
+    [WOOD]:["#6b4a22","#5d4020","#7a5528"],[LEAVES]:["#2f8a2f","#287a28","#3a9a3a"],[BEDROCK]:["#333","#222","#444"]
+  }[id];
+  for(let y=0;y<8;y++)for(let x=0;x<8;x++){g.fillStyle=pal[Math.floor(r()*3)];g.fillRect(x*4,y*4,4,4);}
+  if(id===GRASS){for(let y=0;y<2;y++)for(let x=0;x<8;x++){g.fillStyle=["#4caf3a","#58bd44","#3f9e30"][Math.floor(r()*3)];g.fillRect(x*4,y*4,4,4);}
+    for(let x=0;x<8;x++)if(r()<.5){g.fillStyle="#4caf3a";g.fillRect(x*4,8,4,4);}}
+  const dots={[COAL]:"#1b1b1b",[GOLD]:"#ffd23f",[DIAMOND]:"#4de8e0"}[id];
+  if(dots){for(let i=0;i<6;i++){g.fillStyle=dots;g.fillRect(Math.floor(r()*7)*4,Math.floor(r()*7)*4,8,8);}}
+  if(id===WOOD){g.fillStyle="#4a3318";for(let x=0;x<8;x+=2)g.fillRect(x*4,0,2,TS);}
+  g.strokeStyle="#0003";g.strokeRect(.5,.5,TS-1,TS-1);
+  return c;
+}
+[GRASS,DIRT,STONE,COAL,GOLD,DIAMOND,WOOD,LEAVES,BEDROCK].forEach(i=>tex[i]=mkTex(i));
+
+function genWorld(){
+  const w=Array.from({length:WH},()=>new Array(WW).fill(AIR));
+  let h=14;const hs=[];
+  for(let x=0;x<WW;x++){
+    if(Math.random()<.3)h+=[-1,1][rnd(0,1)];
+    h=Math.max(11,Math.min(18,h));hs.push(h);
+  }
+  for(let x=0;x<WW;x++){
+    const s=hs[x];
+    for(let y=s;y<WH;y++){
+      let id;
+      if(y===WH-1)id=BEDROCK;
+      else if(y===s)id=GRASS;
+      else if(y<=s+3)id=DIRT;
+      else{
+        id=STONE;const d=y-s,r=Math.random();
+        if(d>=16&&r<.012)id=DIAMOND;
+        else if(d>=10&&r<.03)id=GOLD;
+        else if(r<.07)id=COAL;
+      }
+      w[y][x]=id;
+    }
+  }
+  for(let k=0;k<14;k++){ // пещеры
+    const cx=rnd(5,WW-5),cy=rnd(hs[cx]+8,WH-4),rr=rnd(2,3);
+    for(let y=cy-rr;y<=cy+rr;y++)for(let x=cx-rr;x<=cx+rr;x++)
+      if(y>0&&y<WH-1&&x>=0&&x<WW&&(x-cx)**2+(y-cy)**2<=rr*rr+1&&w[y][x]!==BEDROCK)w[y][x]=AIR;
+  }
+  let lastTree=-9;
+  for(let x=4;x<WW-4;x++){ // деревья
+    if(x-lastTree<5||Math.random()>.18||Math.abs(x-WW/2)<3)continue;
+    const s=hs[x],th=rnd(3,4);lastTree=x;
+    for(let i=1;i<=th;i++)w[s-i][x]=WOOD;
+    for(let dy=-2;dy<=0;dy++)for(let dx=-2;dx<=2;dx++){
+      const yy=s-th+dy,xx=x+dx;
+      if(yy>=0&&w[yy][xx]===AIR&&!(dx===0&&dy>=0))w[yy][xx]=LEAVES;
+    }
+  }
+  return {w,hs};
+}
+const solid=(x,y)=>{if(x<0||x>=WW)return true;if(y<0)return false;if(y>=WH)return true;return world[y][x]!==AIR;};
+function hits(px,py,pw,ph){
+  for(let y=Math.floor(py);y<=Math.floor(py+ph-1e-6);y++)
+    for(let x=Math.floor(px);x<=Math.floor(px+pw-1e-6);x++)if(solid(x,y))return true;
+  return false;
+}
+
+function openMine(){
+  show("mine");mineState="intro";mineRunning=false;
+  const o=$("mOverlay");o.classList.remove("hidden");
+  o.innerHTML=`<h2 style="color:#fff">⛏ Майнкрафт-мир</h2>
+    <p>У тебя 5 минут!<br>Ломай блоки, ищи ⚫ уголь, 🟡 золото и 💎 алмазы, строй дома.</p>
+    <button class="big green" id="mGo">Поехали!</button>
+    <button class="big gray" id="mBack" style="font-size:16px">Назад</button>`;
+  $("mGo").onclick=startMine;
+  $("mBack").onclick=()=>show("shop");
+  $("mTime").textContent="⏱ 5:00";$("mLoot").textContent="⚫0 🟡0 💎0";
+  const g=genWorld();world=g.w;
+  player={x:WW/2+.15,y:g.hs[WW/2]-2,w:.7,h:1.8,vx:0,vy:0,ground:false,face:1,walk:0};
+  cam={x:0,y:0};inv={[DIRT]:0,[STONE]:0,[WOOD]:0,[LEAVES]:0};sel=0;loot={coal:0,gold:0,dia:0};
+  updCam();buildHotbar();draw();
+}
+function startMine(){
+  if(S.tix<1)return show("shop");
+  S.tix--;save();
+  timeLeft=MINE_SECONDS;mineState="play";$("mOverlay").classList.add("hidden");
+  keys={};last=performance.now();mineRunning=true;requestAnimationFrame(tick);
+}
+function endMine(){
+  mineRunning=false;mineState="over";
+  const o=$("mOverlay");o.classList.remove("hidden");
+  o.innerHTML=`<h2 style="color:#fff">⏰ Время вышло!</h2>
+    <p>Ты нашёл: ⚫ ${loot.coal} · 🟡 ${loot.gold} · 💎 ${loot.dia}</p>
+    <button class="big" id="mMenu">В меню</button>`;
+  $("mMenu").onclick=()=>show("home");beep([784,659,523]);
+}
+$("mEnd").onclick=()=>{
+  if(mineState==="play")endMine();
+  else show(mineState==="intro"?"shop":"home");
+};
+
+function buildHotbar(){
+  const hb=$("hotbar");hb.innerHTML="";
+  PLACEABLE.forEach((id,i)=>{
+    const b=document.createElement("button");b.className="slot"+(i===sel?" sel":"");
+    b.innerHTML=`<img src="${tex[id].toDataURL()}"><span>${inv[id]}</span>`;
+    b.onclick=()=>{sel=i;buildHotbar();};hb.appendChild(b);
+  });
+}
+function updLoot(){$("mLoot").textContent=`⚫${loot.coal} 🟡${loot.gold} 💎${loot.dia}`;}
+
+function updCam(){
+  cam.x=Math.max(0,Math.min(WW*TS-CW,(player.x+player.w/2)*TS-CW/2));
+  cam.y=Math.max(0,Math.min(WH*TS-CH,(player.y+player.h/2)*TS-CH/2));
+}
+function step(dt){
+  const p=player;
+  const dir=(keys.right?1:0)-(keys.left?1:0);
+  p.vx=dir*5;if(dir)p.face=dir;
+  if(keys.jump&&p.ground){p.vy=-10.5;p.ground=false;}
+  p.vy=Math.min(p.vy+30*dt,18);
+  let nx=p.x+p.vx*dt;
+  if(!hits(nx,p.y,p.w,p.h))p.x=nx;
+  else{p.x=p.vx>0?Math.floor(nx+p.w)-p.w-1e-4:Math.floor(nx)+1+1e-4;}
+  let ny=p.y+p.vy*dt;p.ground=false;
+  if(!hits(p.x,ny,p.w,p.h))p.y=ny;
+  else{
+    if(p.vy>0){p.y=Math.floor(ny+p.h)-p.h-1e-4;p.ground=true;}
+    else p.y=Math.floor(ny)+1+1e-4;
+    p.vy=0;
+  }
+  if(dir&&p.ground)p.walk+=dt*10;
+}
+function tick(now){
+  if(!mineRunning)return;
+  let dt=Math.min((now-last)/1000,.1);last=now;
+  step(dt/2);step(dt/2);
+  timeLeft-=dt;
+  const t=Math.max(0,Math.ceil(timeLeft));
+  $("mTime").textContent=`⏱ ${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`;
+  updCam();draw();
+  if(timeLeft<=0)return endMine();
+  requestAnimationFrame(tick);
+}
+
+function draw(){
+  const g=ctx;
+  const sky=g.createLinearGradient(0,0,0,CH);sky.addColorStop(0,"#6ab8ff");sky.addColorStop(1,"#c5e8ff");
+  g.fillStyle=sky;g.fillRect(0,0,CW,CH);
+  g.fillStyle="#fff";
+  for(let i=0;i<6;i++){const cx=((i*230-cam.x*.3)%(CW+200)+CW+200)%(CW+200)-100,cy=30+(i%3)*35;
+    g.fillRect(cx,cy,70,18);g.fillRect(cx+15,cy-10,40,12);}
+  const x0=Math.floor(cam.x/TS),x1=Math.min(WW-1,Math.floor((cam.x+CW)/TS));
+  const y0=Math.floor(cam.y/TS),y1=Math.min(WH-1,Math.floor((cam.y+CH)/TS));
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+    const id=world[y][x];if(id)g.drawImage(tex[id],Math.round(x*TS-cam.x),Math.round(y*TS-cam.y));
+  }
+  // подсветка блока под курсором
+  if(mouse&&mineState==="play"){
+    const tx=Math.floor((mouse.x+cam.x)/TS),ty=Math.floor((mouse.y+cam.y)/TS);
+    if(inReach(tx,ty)){g.strokeStyle="#fff";g.lineWidth=2;g.strokeRect(tx*TS-cam.x+1,ty*TS-cam.y+1,TS-2,TS-2);}
+  }
+  // Стив
+  const p=player,bx=Math.round(p.x*TS-cam.x),by=Math.round(p.y*TS-cam.y);
+  const sw=Math.sin(p.walk)*4,f=p.face;
+  g.fillStyle="#3b3b9c";g.fillRect(bx+2,by+38+Math.min(0,sw),9,20-Math.abs(Math.min(0,sw)));
+  g.fillRect(bx+11,by+38+Math.min(0,-sw),9,20-Math.abs(Math.min(0,-sw)));
+  g.fillStyle="#00a8a8";g.fillRect(bx+2,by+18,18,20);
+  g.fillRect(f>0?bx+16:bx,by+18,6,12);g.fillStyle="#f1c27d";g.fillRect(f>0?bx+16:bx,by+30,6,8);
+  g.fillRect(bx+2,by,18,18);g.fillStyle="#4b2e1a";g.fillRect(bx+2,by,18,6);
+  g.fillStyle="#fff";g.fillRect(f>0?bx+12:bx+4,by+9,5,3);g.fillStyle="#2a2a8a";g.fillRect(f>0?bx+15:bx+4,by+9,2,3);
+}
+function inReach(tx,ty){
+  const dx=tx+.5-(player.x+player.w/2),dy=ty+.5-(player.y+player.h/2);
+  return dx*dx+dy*dy<=25&&tx>=0&&tx<WW&&ty>=0&&ty<WH;
+}
+function canvasPos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*CW/r.width,y:(e.clientY-r.top)*CH/r.height};}
+cv.addEventListener("pointermove",e=>{mouse=canvasPos(e);});
+cv.addEventListener("pointerleave",()=>{mouse=null;});
+cv.addEventListener("pointerdown",e=>{
+  if(mineState!=="play")return;
+  const m=canvasPos(e);mouse=m;
+  const tx=Math.floor((m.x+cam.x)/TS),ty=Math.floor((m.y+cam.y)/TS);
+  if(!inReach(tx,ty))return;
+  const id=world[ty][tx];
+  if(id===AIR){
+    const pid=PLACEABLE[sel];
+    if(inv[pid]<1)return;
+    world[ty][tx]=pid;
+    if(hits(player.x,player.y,player.w,player.h)){world[ty][tx]=AIR;return;} // нельзя ставить на себя
+    inv[pid]--;buildHotbar();beep([330],.05);
+  }else if(id!==BEDROCK){
+    world[ty][tx]=AIR;
+    const drop=id===GRASS?DIRT:id;
+    if(inv[drop]!==undefined)inv[drop]++;
+    if(id===COAL)loot.coal++;if(id===GOLD)loot.gold++;if(id===DIAMOND){loot.dia++;beep([784,988,1319],.1);}
+    updLoot();buildHotbar();beep([id===DIAMOND?1:180],.05);
+  }
 });
-$("again").onclick=()=>{loadBest();show("start");};
-loadBest();
+
+/* управление */
+const KM={ArrowLeft:"left",a:"left",A:"left",ArrowRight:"right",d:"right",D:"right",ArrowUp:"jump",w:"jump",W:"jump"," ":"jump"};
+addEventListener("keydown",e=>{
+  if(mineState!=="play"||$("mine").classList.contains("hidden"))return;
+  if(KM[e.key]){keys[KM[e.key]]=true;e.preventDefault();}
+  if(e.key>="1"&&e.key<="4"){sel=+e.key-1;buildHotbar();}
+});
+addEventListener("keyup",e=>{if(KM[e.key])keys[KM[e.key]]=false;});
+[["bL","left"],["bR","right"],["bJ","jump"]].forEach(([id,k])=>{
+  const b=$(id);
+  b.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true;});
+  ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));
+  b.addEventListener("contextmenu",e=>e.preventDefault());
+});
+
+renderHome();
 </script>
 </body>
 </html>
